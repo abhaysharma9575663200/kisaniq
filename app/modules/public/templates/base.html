@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="KisanIQ — India's AI decision engine for farmers. Know when and where to sell, in Hindi, on WhatsApp.">
+<title>{% block title %}KisanIQ — India's AI Operating System for Farmers{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#1F7A3D; --green-d:#155F2E; --green-l:#3DA35D; --green-x:#E8F5EC;
+    --leaf:#7CB342; --earth:#8D6E4B; --gold:#F2B705;
+    --ink:#0E1712; --ink-2:#3A4A40; --mut:#6B7B70;
+    --bg:#FBFDFB; --card:#FFFFFF; --line:#E4EBE6; --line-2:#EEF3EF;
+    --shadow:0 1px 2px rgba(16,40,24,.04), 0 8px 30px rgba(16,40,24,.06);
+    --shadow-lg:0 20px 60px rgba(16,40,24,.14);
+    --radius:18px; --maxw:1160px;
+    --red:#D14343; --amber:#E08A00; --grey:#6B7B70;
+  }
+  [data-theme="dark"]{
+    --green:#3DA35D; --green-d:#2E7D48; --green-l:#57C878; --green-x:#132A1C;
+    --ink:#EAF2EC; --ink-2:#B9C9BE; --mut:#8FA396;
+    --bg:#0B120D; --card:#111A14; --line:#213026; --line-2:#1A2620;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 30px rgba(0,0,0,.35);
+    --shadow-lg:0 24px 70px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+       color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:var(--green);text-decoration:none}
+  .container{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:100px;
+    font-size:11px;font-weight:700;letter-spacing:.3px;color:#fff;vertical-align:middle}
+  .LIVE{background:var(--green-l)} .BUILDING{background:var(--gold);color:#3a2c00}
+  .PLANNED{background:var(--grey)}
+  .SELL{background:var(--red)} .WAIT{background:var(--green-l)} .HOLD{background:var(--grey)}
+  .LOW_CONFIDENCE{background:var(--amber)} .INSUFFICIENT_DATA{background:#9aa}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--green);color:#fff!important;
+    padding:12px 22px;border-radius:100px;font-weight:700;font-size:15px;border:none;cursor:pointer;
+    transition:transform .15s ease, box-shadow .2s ease, background .2s ease;box-shadow:var(--shadow)}
+  .btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);background:var(--green-d)}
+  .btn.ghost{background:transparent;color:var(--ink)!important;border:1px solid var(--line);box-shadow:none}
+  .btn.ghost:hover{background:var(--green-x);border-color:var(--green-l)}
+  .btn.gold{background:var(--gold);color:#3a2c00!important}
+  .btn.gold:hover{background:#d9a400}
+  .eyebrow{color:var(--green);font-weight:800;font-size:13px;letter-spacing:1.5px;text-transform:uppercase}
+  h1,h2,h3{letter-spacing:-.02em;line-height:1.1;margin:0}
+  h1{font-size:clamp(34px,5.2vw,58px);font-weight:900}
+  h2{font-size:clamp(26px,3.4vw,38px);font-weight:800}
+  .lead{font-size:19px;color:var(--ink-2)}
+  .mut{color:var(--mut)}
+  .up{color:var(--green);font-weight:700} .down{color:var(--red);font-weight:700}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .glass{background:color-mix(in srgb, var(--card) 78%, transparent);backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-lg)}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);overflow:hidden;font-size:14.5px}
+  th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line-2)}
+  th{background:var(--green-x);color:var(--green-d);font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;font-weight:800}
+  tr:last-child td{border-bottom:none}
+  /* nav */
+  .nav{position:sticky;top:0;z-index:50}
+  .nav .top{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav .row{display:flex;align-items:center;gap:22px;height:60px}
+  .logo{font-size:21px;font-weight:900;color:var(--ink);letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+  .logo .dot{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--green),var(--leaf));
+    display:grid;place-items:center;color:#fff;font-size:15px;box-shadow:var(--shadow)}
+  .logo span{color:var(--green)}
+  .nav a.link{color:var(--ink-2);font-size:14px;font-weight:600}
+  .nav a.link:hover{color:var(--green)}
+  .nav .spacer{flex:1}
+  .themetoggle{background:transparent;border:1px solid var(--line);border-radius:100px;width:38px;height:38px;
+    cursor:pointer;font-size:16px;color:var(--ink);display:grid;place-items:center}
+  .themetoggle:hover{background:var(--green-x)}
+  /* tools ribbon */
+  .subnav{background:var(--card);border-bottom:1px solid var(--line)}
+  .ribbonwrap{position:relative}
+  .ribbon{display:flex;gap:6px;align-items:center;height:50px;overflow-x:auto;scrollbar-width:none;
+    scroll-behavior:smooth;padding:0 4px}
+  .ribbon::-webkit-scrollbar{display:none}
+  /* edge fades — a visual hint that the row scrolls */
+  .ribbonwrap::before,.ribbonwrap::after{content:"";position:absolute;top:0;bottom:0;width:36px;
+    pointer-events:none;z-index:2;transition:opacity .2s ease}
+  .ribbonwrap::before{left:0;background:linear-gradient(90deg,var(--card),transparent)}
+  .ribbonwrap::after{right:0;background:linear-gradient(270deg,var(--card),transparent)}
+  .ribbonwrap.at-start::before{opacity:0} .ribbonwrap.at-end::after{opacity:0}
+  /* scroll arrows */
+  .ribarrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:30px;height:30px;
+    border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;
+    display:grid;place-items:center;font-size:16px;box-shadow:var(--shadow)}
+  .ribarrow:hover{background:var(--green-x);color:var(--green-d)}
+  .ribarrow.l{left:2px} .ribarrow.r{right:2px}
+  .ribarrow.hidden{display:none}
+  .tool{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:100px;font-size:13.5px;
+    font-weight:600;color:var(--ink-2);white-space:nowrap;transition:background .15s ease,color .15s ease}
+  .tool:hover{background:var(--green-x);color:var(--green-d)}
+  .tool.active{background:var(--green-x);color:var(--green-d)}
+  .tool .st{width:7px;height:7px;border-radius:50%;flex:none}
+  .st.LIVE{background:var(--green-l)} .st.BUILDING{background:var(--gold)} .st.PLANNED{background:#c3ccc6}
+  /* on phones the chips wrap to a few rows instead of hiding off-screen */
+  @media(max-width:640px){
+    .ribbon{flex-wrap:wrap;height:auto;overflow:visible;padding:8px 0}
+    .ribarrow{display:none}
+    .ribbonwrap::before,.ribbonwrap::after{display:none}
+  }
+  .hide-m{display:inline-flex}
+  @media(max-width:760px){ .hide-m{display:none} .nav .row{gap:14px} }
+  /* reveal on scroll */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease, transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+  footer{margin-top:70px;border-top:1px solid var(--line);background:var(--card)}
+  .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:18px;padding:30px 0;font-size:13.5px;color:var(--mut)}
+  .foot a{color:var(--green);font-weight:600}
+</style>
+</head>
+<body>
+{% set ribbon = [
+  {'href':'/prices','icon':'📈','label':'Live Prices','status':'LIVE'},
+  {'href':'/insights','icon':'🔮','label':'Insights','status':'LIVE'},
+  {'href':'/assistant','icon':'🤖','label':'Ask AI','status':'LIVE'},
+  {'href':'/weather','icon':'🌦️','label':'Weather','status':'LIVE'},
+  {'href':'/disease','icon':'🩺','label':'Plant Disease','status':'LIVE'},
+  {'href':'/marketplace','icon':'🛒','label':'Marketplace','status':'LIVE'},
+  {'href':'/consult','icon':'👨‍🌾','label':'Ask Expert','status':'LIVE'},
+  {'href':'/schemes','icon':'🏛️','label':'Govt Schemes','status':'LIVE'},
+  {'href':'/finance','icon':'🏦','label':'Finance','status':'LIVE'},
+  {'href':'/farm','icon':'🌾','label':'My Farm','status':'LIVE'},
+  {'href':'/community','icon':'👥','label':'Community','status':'LIVE'},
+  {'href':'/advisory','icon':'🌱','label':'Crop Advisory','status':'LIVE'},
+  {'href':'/soil','icon':'🧪','label':'Soil Plan','status':'LIVE'},
+  {'href':'/tool/satellite','icon':'🛰️','label':'Satellite','status':'PLANNED'},
+  {'href':'/tool/learn','icon':'📚','label':'Learn','status':'PLANNED'},
+  {'href':'/help','icon':'💬','label':'Help','status':'LIVE'}
+] %}
+{% set path = request.url.path if request else '/' %}
+<header class="nav">
+  <div class="top"><div class="container row">
+    <a href="/" class="logo"><span class="dot">🌾</span>Kisan<span>IQ</span></a>
+    <span class="spacer"></span>
+    <a href="/dashboard" class="link hide-m">Dashboard</a>
+    <a href="/research" class="link hide-m">Research</a>
+    <a href="/features" class="link hide-m">Platform</a>
+    <a href="/partner" class="link hide-m">For Partners</a>
+    <a href="/admin/" class="link hide-m">Admin</a>
+    <a href="/login" class="link hide-m">Log in</a>
+    <button class="themetoggle" onclick="toggleTheme()" aria-label="Toggle theme" id="themeBtn">🌙</button>
+    <a href="/register" class="btn">Get Started</a>
+  </div></div>
+  <div class="subnav"><div class="container ribbonwrap" id="ribbonWrap">
+    <button class="ribarrow l hidden" id="ribLeft" aria-label="Scroll tools left" onclick="scrollRibbon(-1)">‹</button>
+    <div class="ribbon" id="ribbon">
+    {% for t in ribbon %}
+    <a href="{{ t.href }}" class="tool {{ 'active' if path==t.href or (t.href!='/' and path.startswith(t.href)) else '' }}">
+      <span>{{ t.icon }}</span>{{ t.label }}<span class="st {{ t.status }}" title="{{ t.status }}"></span>
+    </a>
+    {% endfor %}
+    </div>
+    <button class="ribarrow r" id="ribRight" aria-label="Scroll tools right" onclick="scrollRibbon(1)">›</button>
+  </div></div>
+</header>
+
+{% block body %}{% endblock %}
+
+<footer><div class="container foot">
+  <div><b style="color:var(--ink)">KisanIQ</b> · Gwalior–Chambal, Madhya Pradesh · advisories are AI estimates, not guarantees.</div>
+  <div>Built for farmers · <a href="/features">Platform</a> · <a href="/privacy">Privacy</a> · <a href="/register">Register free</a></div>
+</div></footer>
+
+<script>
+  function applyTheme(t){document.documentElement.setAttribute('data-theme',t);
+    var b=document.getElementById('themeBtn'); if(b) b.textContent = t==='dark'?'☀️':'🌙';}
+  function toggleTheme(){var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+    localStorage.setItem('kiq-theme',t); applyTheme(t);}
+  applyTheme(localStorage.getItem('kiq-theme')||'light');
+  // Tool ribbon: arrows + edge fades that reveal there's more to scroll.
+  (function(){
+    var rib=document.getElementById('ribbon'), wrap=document.getElementById('ribbonWrap'),
+        L=document.getElementById('ribLeft'), R=document.getElementById('ribRight');
+    if(!rib||!wrap) return;
+    window.scrollRibbon=function(dir){rib.scrollBy({left:dir*240,behavior:'smooth'});};
+    function sync(){
+      var max=rib.scrollWidth-rib.clientWidth-1, x=rib.scrollLeft;
+      var scrollable=max>4;
+      wrap.classList.toggle('at-start', x<=2);
+      wrap.classList.toggle('at-end', x>=max);
+      L.classList.toggle('hidden', !scrollable || x<=2);
+      R.classList.toggle('hidden', !scrollable || x>=max);
+    }
+    rib.addEventListener('scroll',sync,{passive:true});
+    addEventListener('resize',sync);
+    // start on the active tool so the current page's chip is visible
+    var active=rib.querySelector('.tool.active'); if(active) active.scrollIntoView({inline:'center',block:'nearest'});
+    sync();
+  })();
+  // Phase 4: free browser voice output (Hindi TTS via Web Speech API)
+  function speak(text){
+    try{
+      if(!('speechSynthesis' in window)){alert('Voice not supported on this browser.');return;}
+      window.speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(text); u.lang='hi-IN'; u.rate=.95;
+      var v=window.speechSynthesis.getVoices().find(function(x){return x.lang&&x.lang.indexOf('hi')===0;});
+      if(v) u.voice=v;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  // reveal-on-scroll
+  addEventListener('DOMContentLoaded',function(){
+    var els=document.querySelectorAll('.reveal');
+    if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return;}
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.08});
+    els.forEach(e=>io.observe(e));
+    // Safety: never leave content permanently hidden (no-scroll, no-JS-IO, a11y).
+    setTimeout(function(){els.forEach(e=>e.classList.add('in'));}, 3000);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Crop Advisory & Calendar · KisanIQ{% endblock %}
+{% block body %}
+<div class="container" style="max-width:860px;padding:36px 24px 0">
+  <div class="eyebrow">Crop Advisory & Calendar <span class="badge LIVE">LIVE · FREE</span></div>
+  <h1 style="font-size:clamp(26px,4vw,38px);margin-top:8px">Sowing → harvest, week by week</h1>
+  <p class="lead" style="margin-top:10px">Pick your crop and sowing date. We'll show exactly which stage you're in today, what to do this week, and — near harvest — whether to sell or wait. Advice adjusts to your local weather.</p>
+
+  <form method="get" action="/advisory" class="card" style="padding:20px;margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+    <label style="flex:1;min-width:150px;font-weight:600;font-size:14px">Crop
+      <select name="crop" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--card);color:var(--ink)">
+        <option value="">Choose…</option>
+        {% for c in crops %}<option value="{{ c.key }}" {{ 'selected' if crop==c.key else '' }}>{{ c.emoji }} {{ c.name }} · {{ c.hindi }}</option>{% endfor %}
+      </select>
+    </label>
+    <label style="flex:1;min-width:150px;font-weight:600;font-size:14px">Sowing date
+      <input name="sowing" type="date" value="{{ sowing or '' }}"
+             style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--card);color:var(--ink)">
+    </label>
+    <label style="flex:1;min-width:130px;font-weight:600;font-size:14px">Nearest town
+      <select name="town" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--card);color:var(--ink)">
+        {% for t in towns %}<option value="{{ t }}" {{ 'selected' if town==t else '' }}>{{ t }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="btn">See my plan →</button>
+  </form>
+
+  {% if not crop %}
+  <!-- Crop picker cards -->
+  <h2 style="font-size:20px;margin-top:28px">Crops we have calendars for</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:14px">
+    {% for c in crops %}
+    <a href="/advisory?crop={{ c.key }}" class="card" style="padding:18px;text-decoration:none;color:inherit">
+      <div style="font-size:28px">{{ c.emoji }}</div>
+      <b style="font-size:16px">{{ c.name }} <span class="mut" style="font-weight:500">· {{ c.hindi }}</span></b>
+      <div class="mut" style="font-size:13px;margin-top:6px">{{ c.season }} · बुवाई {{ c.sow_window }}</div>
+      <div class="mut" style="font-size:13px">~{{ c.duration }} दिन · {{ c.stages }} अवस्थाएँ</div>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if plan %}
+  {% set cr = plan.crop %}
+  <!-- Crop header -->
+  <div class="card" style="padding:22px;margin-top:24px">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <div style="font-size:36px">{{ cr.emoji }}</div>
+      <div>
+        <b style="font-size:20px">{{ cr.name }} · {{ cr.hindi }}</b>
+        <div class="mut" style="font-size:13px">{{ cr.season }} · बुवाई {{ cr.sow_window }} · ~{{ cr.duration }} दिन की फ़सल</div>
+      </div>
+    </div>
+
+    {% if plan.status == 'growing' or plan.status == 'mature' %}
+      <!-- Progress -->
+      <div style="margin-top:16px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600">
+          <span>बुवाई से {{ plan.das }} दिन</span>
+          <span>{% if plan.days_to_harvest > 0 %}कटाई में ~{{ plan.days_to_harvest }} दिन{% else %}कटाई का समय{% endif %}</span>
+        </div>
+        <div style="height:10px;border-radius:6px;background:var(--line-2);margin-top:6px;overflow:hidden">
+          <div style="height:100%;width:{{ plan.progress }}%;background:var(--green);border-radius:6px"></div>
+        </div>
+      </div>
+    {% elif plan.status == 'presow' %}
+      <div style="margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--line-2);font-size:14px">
+        आपकी बुवाई की तारीख़ अभी आने वाली है — नीचे पूरा कैलेंडर देखें और बुवाई की तैयारी करें।
+      </div>
+    {% endif %}
+    <p class="mut" style="font-size:13px;margin-top:14px">💡 {{ cr.note }}</p>
+  </div>
+
+  <!-- Current stage: what to do now -->
+  {% if plan.current %}
+  {% set s = plan.current %}
+  <div class="card" style="padding:20px;margin-top:16px;background:var(--green-x);border:none">
+    <div class="eyebrow">{% if plan.status == 'mature' %}अभी की अवस्था{% else %}आप अभी इस अवस्था में हैं{% endif %}</div>
+    <b style="font-size:18px">{{ s.name }} · {{ s.hindi }}</b>
+    <div class="mut" style="font-size:13px">बुवाई के {{ s.start }}–{{ s.end }} दिन</div>
+
+    <div style="font-weight:600;font-size:14px;margin-top:14px">✅ इस समय करें</div>
+    <ul style="margin:6px 0 0;padding-left:20px;font-size:14.5px;display:grid;gap:6px">
+      {% for t in s.tasks %}<li>{{ t }}</li>{% endfor %}
+    </ul>
+    <div style="margin-top:12px;font-size:14px"><b>👀 ध्यान दें:</b> {{ s.watch }}</div>
+
+    {% if plan.weather %}
+    <div style="margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--card);font-size:14px">
+      {{ plan.weather.icon }} <b>मौसम अनुसार:</b> {{ plan.weather.text }}
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- Sell decision tie-in (near/at harvest) -->
+  {% if plan.sell %}
+  {% set sell = plan.sell %}
+  <div class="card" style="padding:20px;margin-top:16px">
+    <div class="eyebrow">बेचने का फ़ैसला (हमारा live forecast)</div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px">
+      <span class="badge {{ 'LIVE' if sell.decision=='SELL' else '' }}" style="font-size:14px;padding:6px 14px">{{ sell.decision }}</span>
+      <b style="font-size:16px">{{ sell.crop }} @ {{ sell.mandi }}</b>
+      <span class="mut">आज ~₹{{ sell.price }}/qtl{% if sell.lo and sell.hi %} · 7-दिन ₹{{ sell.lo }}–{{ sell.hi }}{% endif %}</span>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+      <a href="/prices" class="btn ghost" style="padding:8px 16px">सभी मंडी भाव देखें →</a>
+      <a href="/finance" class="btn ghost" style="padding:8px 16px">अनुमानित आमदनी जोड़ें →</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Full calendar timeline -->
+  <h2 style="font-size:20px;margin-top:28px">पूरा कैलेंडर — बुवाई से कटाई</h2>
+  <div style="display:grid;gap:10px;margin-top:14px">
+    {% for s in cr.stages %}
+    {% set active = plan.current and plan.current.key == s.key %}
+    <div class="card" style="padding:16px 18px;{{ 'border:2px solid var(--green)' if active else '' }}">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline">
+        <b style="font-size:15px">{{ s.name }} · {{ s.hindi }} {% if active %}<span class="badge LIVE" style="font-size:11px">अभी</span>{% endif %}</b>
+        <span class="mut" style="font-size:13px">दिन {{ s.start }}–{{ s.end }}</span>
+      </div>
+      <ul style="margin:8px 0 0;padding-left:20px;font-size:14px;display:grid;gap:5px">
+        {% for t in s.tasks %}<li>{{ t }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="card" style="padding:16px 18px;margin-top:22px;font-size:13px">
+    ⚠️ यह सामान्य कृषि मार्गदर्शन है (advisory), पक्का निदान नहीं। किसी भी खाद/कीटनाशक की <b>मात्रा</b> से पहले अपने KVK / कृषि अधिकारी से पुष्टि करें। KCC किसान हेल्पलाइन: 1800-180-1551.
+  </div>
+</div>
+{% endblock %}

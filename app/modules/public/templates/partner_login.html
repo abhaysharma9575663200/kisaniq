@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Partner Login · KisanIQ{% endblock %}
+{% block body %}
+<div class="container" style="max-width:460px;padding:48px 24px 0">
+  <div class="eyebrow">Partner Portal <span class="badge LIVE">B2B</span></div>
+  <h1 style="font-size:clamp(24px,4vw,32px);margin-top:8px">Partner login</h1>
+  <p class="lead" style="margin-top:8px">For mandi owners and factory buyers. Post prices &amp; demand that reach farmers directly.</p>
+
+  {% if error %}<div class="card" style="padding:12px 16px;margin-top:16px;color:var(--red);font-size:14px">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/partner/login" class="card" style="padding:22px;margin-top:18px;display:grid;gap:14px">
+    <label style="font-weight:600;font-size:14px">Phone
+      <input name="phone" type="tel" required placeholder="Registered mobile"
+             style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--card);color:var(--ink)"></label>
+    <label style="font-weight:600;font-size:14px">Password
+      <input name="password" type="password" required
+             style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--card);color:var(--ink)"></label>
+    <button type="submit" class="btn">Log in →</button>
+  </form>
+  <p class="mut" style="font-size:14px;margin-top:16px">New partner? <a href="/partner/register">Create an account →</a></p>
+  <p class="mut" style="font-size:12px;margin-top:6px"><a href="/">← Back to KisanIQ</a></p>
+</div>
+{% endblock %}

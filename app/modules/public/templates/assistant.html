@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Ask AI · KisanIQ{% endblock %}
+{% block body %}
+<div class="container" style="max-width:760px;padding:28px 24px 0">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div style="width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--green),var(--leaf));display:grid;place-items:center;font-size:24px">🤖</div>
+    <div>
+      <h1 style="font-size:24px">KisanIQ Assistant <span class="badge LIVE" style="vertical-align:middle">BETA</span></h1>
+      <div class="mut" style="font-size:13px">Grounded in live forecasts — never invents a price.</div>
+    </div>
+  </div>
+
+  <div id="chat" class="card" style="margin-top:18px;padding:18px;min-height:320px;display:flex;flex-direction:column;gap:12px">
+    <div class="msg bot">नमस्ते! 🙏 मैं KisanIQ का AI सहायक हूँ। Wheat या Mustard के भाव, और "अभी बेचें या रुकें" के बारे में पूछें।</div>
+  </div>
+
+  <div id="chips" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+    {% for s in suggestions %}
+    <button class="chip" onclick="ask(this.textContent)">{{ s }}</button>
+    {% endfor %}
+  </div>
+
+  <form id="f" style="margin-top:14px;display:flex;gap:10px" onsubmit="return send(event)">
+    <button type="button" class="btn ghost" id="mic" onclick="startVoice()" title="Bol kar poochein" style="padding:13px 16px">🎤</button>
+    <input id="q" placeholder="Type or speak… e.g. Gohad me wheat bechu?" autocomplete="off"
+           style="flex:1;padding:13px 16px;border:1px solid var(--line);border-radius:100px;font-size:15px;background:var(--card);color:var(--ink)">
+    <button class="btn" type="submit">Send</button>
+  </form>
+  <div class="mut" style="font-size:12px;margin-top:10px">🎤 speak · 🔊 listen — free browser voice. Advisories are AI estimates. <a href="/register">Register</a> for WhatsApp.</div>
+</div>
+
+<style>
+  .msg{max-width:82%;padding:11px 15px;border-radius:16px;font-size:14.5px;line-height:1.5;white-space:pre-wrap}
+  .msg.bot{background:var(--green-x);color:var(--ink);border-bottom-left-radius:4px;align-self:flex-start}
+  .msg.user{background:var(--green);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+  .msg.typing{opacity:.6;font-style:italic}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:100px;padding:8px 14px;font-size:13px;
+    font-weight:600;color:var(--ink-2);cursor:pointer}
+  .chip:hover{background:var(--green-x);color:var(--green-d)}
+</style>
+
+<script>
+  var chat=document.getElementById('chat'), qEl=document.getElementById('q');
+  function addBot(text){
+    var wrap=document.createElement('div'); wrap.className='msg bot';
+    wrap.textContent=text;
+    var b=document.createElement('button'); b.textContent='🔊'; b.title='सुनें';
+    b.style.cssText='margin-left:8px;border:none;background:transparent;cursor:pointer;font-size:14px';
+    b.onclick=function(){speak(text);};
+    wrap.appendChild(b); chat.appendChild(wrap); chat.scrollTop=chat.scrollHeight; return wrap;
+  }
+  function add(text,who){var d=document.createElement('div');d.className='msg '+who;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;}
+  async function ask(text){
+    if(!text||!text.trim())return;
+    add(text,'user'); qEl.value='';
+    var t=add('सोच रहा हूँ…','bot typing');
+    try{
+      var r=await fetch('/assistant/ask',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'q='+encodeURIComponent(text)});
+      var j=await r.json(); t.remove(); var m=addBot(j.text); if(window.autoSpeak) speak(j.text);
+    }catch(e){ t.remove(); add('माफ़ करें, अभी जवाब नहीं दे पाया।','bot'); }
+  }
+  function send(e){e.preventDefault(); ask(qEl.value); return false;}
+  // Phase 4: free browser voice input (Web Speech recognition)
+  function startVoice(){
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){alert('Voice input not supported on this browser — please type.');return;}
+    var rec=new SR(); rec.lang='hi-IN'; rec.interimResults=false;
+    var mic=document.getElementById('mic'); mic.textContent='🔴';
+    window.autoSpeak=true;
+    rec.onresult=function(e){qEl.value=e.results[0][0].transcript; ask(qEl.value);};
+    rec.onend=function(){mic.textContent='🎤';};
+    rec.onerror=function(){mic.textContent='🎤';};
+    rec.start();
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Become a Partner · KisanIQ{% endblock %}
+{% block body %}
+<div class="container" style="max-width:520px;padding:44px 24px 0">
+  <div class="eyebrow">Partner Portal <span class="badge LIVE">B2B</span></div>
+  <h1 style="font-size:clamp(24px,4vw,32px);margin-top:8px">Become a partner</h1>
+  <p class="lead" style="margin-top:8px">Mandi owners post daily prices &amp; arrivals; factory buyers post demand. Your data reaches farmers deciding when — and to whom — to sell.</p>
+
+  {% if error %}<div class="card" style="padding:12px 16px;margin-top:16px;color:var(--red);font-size:14px">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/partner/register" class="card" style="padding:22px;margin-top:18px;display:grid;gap:14px">
+    <label style="font-weight:600;font-size:14px">Name / business
+      <input name="name" required style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--card);color:var(--ink)"></label>
+    <label style="font-weight:600;font-size:14px">Phone
+      <input name="phone" type="tel" required placeholder="Mobile number"
+             style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--card);color:var(--ink)"></label>
+    <label style="font-weight:600;font-size:14px">I am a…
+      <select name="role" id="role" onchange="toggleMandi()" required
+              style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--card);color:var(--ink)">
+        <option value="mandi_owner">Mandi owner / trader (post prices)</option>
+        <option value="factory_owner">Factory / bulk buyer (post demand)</option>
+      </select></label>
+    <label id="mandiWrap" style="font-weight:600;font-size:14px">Your mandi
+      <select name="mandi_id" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--card);color:var(--ink)">
+        <option value="">Select mandi…</option>
+        {% for m in mandis %}<option value="{{ m.id }}">{{ m.name }} ({{ m.district }})</option>{% endfor %}
+      </select></label>
+    <label style="font-weight:600;font-size:14px">Password
+      <input name="password" type="password" required minlength="6" placeholder="At least 6 characters"
+             style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--card);color:var(--ink)"></label>
+    <button type="submit" class="btn">Create account →</button>
+  </form>
+  <p class="mut" style="font-size:14px;margin-top:16px">Already a partner? <a href="/partner/login">Log in →</a></p>
+  <p class="mut" style="font-size:12px;margin-top:6px"><a href="/">← Back to KisanIQ</a></p>
+</div>
+<script>
+function toggleMandi(){var r=document.getElementById('role').value;
+  document.getElementById('mandiWrap').style.display = (r==='mandi_owner')?'block':'none';}
+toggleMandi();
+</script>
+{% endblock %}

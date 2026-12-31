@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Not found · KisanIQ{% endblock %}
+{% block body %}
+<div class="container" style="padding:80px 24px;text-align:center;max-width:560px">
+  <div style="font-size:56px">🌾</div>
+  <h1 style="font-size:34px;margin-top:10px">Page not found</h1>
+  <p class="lead" style="margin-top:10px">We couldn't find that page{% if slug %} (<code>{{ slug }}</code>){% endif %}. Try one of the tools in the ribbon above.</p>
+  <div style="margin-top:22px"><a href="/" class="btn">Back home →</a></div>
+</div>
+{% endblock %}

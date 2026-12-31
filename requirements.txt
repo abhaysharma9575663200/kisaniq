@@ -1,0 +1,33 @@
+# KisanIQ MVP — core stack
+# Backend & core
+fastapi
+uvicorn[standard]
+gunicorn                    # production WSGI/ASGI process manager (Linux deploy)
+sentry-sdk[fastapi]         # error monitoring (active only when SENTRY_DSN is set)
+jinja2                      # server-rendered admin + public site
+python-multipart            # HTML form handling (farmer registration)
+pydantic
+pydantic-settings
+sqlalchemy
+alembic
+psycopg[binary]
+apscheduler
+python-jose[cryptography]   # JWT auth (admin / mandi / factory roles)
+passlib[bcrypt]             # partner password hashing
+slowapi                     # rate-limiting on public endpoints
+
+# Data & ML
+pandas
+scikit-learn
+xgboost
+prophet                     # Week-1 baseline / fallback forecaster
+
+# External services
+anthropic                   # Claude API — wording only (see Claude Contract)
+requests
+httpx
+
+# Dev / CI
+pytest
+ruff
+python-dotenv

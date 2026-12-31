@@ -1,0 +1,38 @@
+# Render.com blueprint — one web service + managed Postgres.
+# Deploy: push to GitHub, then "New > Blueprint" and point at this repo.
+services:
+  - type: web
+    name: kisaniq
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    plan: starter
+    # Apply DB migrations before the new version goes live (zero data loss).
+    preDeployCommand: alembic upgrade head
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: WEB_CONCURRENCY
+        value: "4"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kisaniq-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: DATA_GOV_IN_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+      - key: SENDING_ENABLED
+        value: "false"
+
+databases:
+  - name: kisaniq-db
+    plan: starter

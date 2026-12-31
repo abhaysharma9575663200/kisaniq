@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · KisanIQ{% endblock %}
+{% block body %}
+<div class="container" style="padding:32px 24px 0">
+
+  {% if welcome %}
+  <div style="background:var(--green-x);border:1px solid var(--green-l);border-radius:14px;padding:16px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px">
+    <span style="font-size:22px">🎉</span>
+    <div><b>Welcome to KisanIQ!</b> <span class="mut">Your account is ready. Advisories will arrive on WhatsApp once delivery is live.</span></div>
+  </div>
+  {% endif %}
+
+  <!-- WhatsApp status banner: required, not yet active -->
+  <div class="card" style="padding:14px 18px;margin-bottom:22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <span style="font-size:20px">💬</span>
+    <div style="flex:1;min-width:200px"><b>WhatsApp delivery</b> <span class="mut">— your advisories will be sent here.</span></div>
+    <span class="badge BUILDING">Activating soon</span>
+  </div>
+
+  <div style="display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap">
+    <div>
+      <div class="eyebrow">Dashboard</div>
+      <h1 style="font-size:32px;margin-top:6px">नमस्ते{% if farmer and farmer.name %}, {{ farmer.name }}{% endif %} 👋</h1>
+      <p class="mut" style="margin-top:4px">
+        {% if farmer %}{{ farmer.village or 'Your farm' }}{% if farmer.district %}, {{ farmer.district }}{% endif %} · logged in{% else %}You're viewing a demo — <a href="/register">register</a> to personalise{% endif %}
+      </p>
+    </div>
+    {% if farmer %}<div style="display:flex;gap:8px"><a href="/privacy" class="btn ghost">Privacy &amp; data</a><a href="/logout" class="btn ghost">Log out</a></div>{% endif %}
+  </div>
+
+  <!-- KPI strip -->
+  <div style="margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px">
+    {% set cards = [
+      ('Model accuracy', ('%.0f'|format(kpis.avg_da) ~ '%') if kpis.avg_da else '—', 'directional'),
+      ('Avg price error', ('%.1f'|format(kpis.avg_mape) ~ '%') if kpis.avg_mape else '—', 'MAPE'),
+      ('Your mandis', kpis.active_pairs, 'crop×mandi'),
+      ('Records tracked', '{:,}'.format(kpis.price_rows), 'prices')
+    ] %}
+    {% for label,val,sub in cards %}
+    <div class="card" style="padding:16px 18px">
+      <div style="font-size:24px;font-weight:900;color:var(--green)">{{ val }}</div>
+      <div style="font-size:13px;font-weight:600">{{ label }}</div>
+      <div class="mut" style="font-size:11px">{{ sub }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Main grid -->
+  <div style="margin-top:24px;display:grid;grid-template-columns:1.4fr .6fr;gap:20px;align-items:start">
+
+    <!-- Today's advisory -->
+    <div class="card" style="padding:20px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <b style="font-size:16px">📢 Today's advisory</b><a href="/prices" class="mut" style="font-size:13px">All forecasts →</a>
+      </div>
+      <div style="margin-top:6px">
+        {% for p in prices %}
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-top:1px solid var(--line-2)">
+          <div>
+            <div style="font-weight:700">{{ p.crop }} <span class="mut" style="font-weight:500">@ {{ p.mandi }}</span></div>
+            <div class="mut" style="font-size:12px">{% if p.price %}₹{{ '%.0f'|format(p.price) }}/qtl today{% endif %}{% if p.lo %} · 7-day ₹{{ '%.0f'|format(p.lo) }}–{{ '%.0f'|format(p.hi) }} · conf {{ '%.0f'|format(p.conf*100) }}%{% endif %}</div>
+          </div>
+          <div style="text-align:right">
+            <span class="badge {{ p.decision }}">{{ p.decision }}</span>
+            {% if p.move is not none %}<div class="{{ 'up' if p.move>=0 else 'down' }}" style="font-size:13px">{{ '%+.1f'|format(p.move) }}%</div>{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="mut" style="font-size:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-2)">Estimates from our live model, not guarantees. The final call is yours.</div>
+    </div>
+
+    <!-- Quick actions + tools -->
+    <div style="display:grid;gap:14px">
+      <div class="card" style="padding:18px">
+        <b style="font-size:15px">⚡ Quick actions</b>
+        <div style="margin-top:12px;display:grid;gap:9px">
+          <a href="/assistant" class="btn" style="justify-content:flex-start">🤖 Ask the AI assistant</a>
+          <a href="/prices" class="btn ghost" style="justify-content:flex-start">📈 Check mandi prices</a>
+          <a href="/disease" class="btn ghost" style="justify-content:flex-start">🩺 Scan a plant leaf</a>
+        </div>
+      </div>
+
+      {% set tiles = [
+        ('🌦️','Weather','7-day farm forecast','/weather','LIVE'),
+        ('🌾','My Farm','Fields &amp; profit tracker','/farm','LIVE'),
+        ('🏛️','Govt schemes','Eligibility &amp; subsidies','/schemes','LIVE'),
+        ('🏦','Finance','Income &amp; loan calc','/finance','LIVE'),
+        ('👥','Community','Ask &amp; learn','/community','LIVE'),
+        ('🛒','Marketplace','Buy inputs, sell produce','/tool/marketplace','PLANNED')
+      ] %}
+      <div class="card" style="padding:18px">
+        <b style="font-size:15px">🧰 More tools</b>
+        <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          {% for icon,title,sub,href,st in tiles %}
+          <a href="{{ href }}" style="display:block;padding:12px;border:1px solid var(--line);border-radius:12px;text-align:left">
+            <div style="font-size:20px">{{ icon }}</div>
+            <div style="font-weight:700;font-size:13px;color:var(--ink);margin-top:4px">{{ title }}{% if st=='PLANNED' %} <span class="badge PLANNED" style="font-size:9px">soon</span>{% endif %}</div>
+            <div class="mut" style="font-size:11px">{{ sub }}</div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

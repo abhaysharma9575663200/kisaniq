@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Log in · KisanIQ{% endblock %}
+{% block body %}
+<div class="container" style="max-width:440px;padding:56px 24px 0">
+  <h1 style="font-size:30px">Welcome back</h1>
+  <p class="lead" style="margin-top:8px">Enter your registered number to open your dashboard.</p>
+
+  {% if error %}
+    <div style="background:#fdecea;border:1px solid #f5c6cb;border-radius:12px;padding:14px;margin:16px 0;color:var(--red)">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/login" class="card" style="display:grid;gap:14px;padding:22px;margin-top:18px">
+    <label style="font-weight:600;font-size:14px">Mobile number
+      <input name="phone" required inputmode="tel" placeholder="10-digit number"
+             style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin-top:6px;background:var(--card);color:var(--ink)">
+    </label>
+    <div class="mut" style="font-size:12px"><span class="badge LIVE">Secure OTP</span> We'll send a one-time code to your number to verify it's you.</div>
+    <button type="submit" class="btn" style="justify-content:center">Send code →</button>
+  </form>
+  <p class="mut" style="text-align:center;margin-top:16px;font-size:14px">New here? <a href="/register">Register free</a></p>
+</div>
+{% endblock %}

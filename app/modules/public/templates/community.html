@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Community · KisanIQ{% endblock %}
+{% block body %}
+<div class="container" style="max-width:920px;padding:34px 24px 0">
+  <div class="eyebrow">Community <span class="badge LIVE">LIVE · FREE</span></div>
+  <h1 style="font-size:clamp(26px,4vw,38px);margin-top:8px">Farmer community</h1>
+  <p class="lead" style="margin-top:10px">Ask questions, share tips, celebrate wins — and learn from the knowledge library.</p>
+
+  <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:22px;margin-top:22px;align-items:start">
+
+    <!-- Forum -->
+    <div>
+      <form method="post" action="/community/post" class="card" style="padding:16px;display:grid;gap:10px">
+        <b style="font-size:15px">✍️ Post to the community</b>
+        <div style="display:flex;gap:8px">
+          <select name="kind" style="padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)">
+            <option value="question">❓ Question</option><option value="tip">💡 Tip</option><option value="success">🏆 Success</option>
+          </select>
+          <input name="title" required placeholder="Title" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)">
+        </div>
+        <textarea name="body" required rows="3" placeholder="Likhein…" style="padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit"></textarea>
+        <button class="btn" style="justify-content:center">Post</button>
+        {% if not farmer %}<div class="mut" style="font-size:12px">Posting as guest. <a href="/register">Register</a> to post under your name.</div>{% endif %}
+      </form>
+
+      <div style="margin-top:16px;display:grid;gap:12px">
+        {% for p in posts %}
+        <a href="/community/post/{{ p.id }}" class="card" style="padding:16px;display:block">
+          <div style="display:flex;justify-content:space-between;gap:10px">
+            <b style="color:var(--ink)">{{ p.title }}</b>
+            <span class="mut" style="font-size:12px;white-space:nowrap">{{ p.label }}</span>
+          </div>
+          <p class="mut" style="font-size:13.5px;margin:6px 0 0">{{ p.body[:130] }}{% if p.body|length>130 %}…{% endif %}</p>
+          <div class="mut" style="font-size:12px;margin-top:8px">— {{ p.author }} · 💬 {{ p.replies }} replies</div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Knowledge library -->
+    <div>
+      <h2 style="font-size:18px">📚 Knowledge library</h2>
+      <div style="margin-top:12px;display:grid;gap:10px">
+        {% for k in knowledge %}
+        <div class="card" style="padding:14px">
+          <b style="font-size:14px">{{ k.title }}</b> <span class="badge LIVE" style="font-size:9px">{{ k.crop }}</span>
+          <p class="mut" style="font-size:13px;margin:6px 0 0">{{ k.body }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

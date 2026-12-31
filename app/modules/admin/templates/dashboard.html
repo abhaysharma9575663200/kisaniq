@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KisanIQ · Admin</title>
+<style>
+  :root{
+    --green:#1b5e20; --green2:#2e7d32; --green-soft:#e8f5e9;
+    --yellow:#f9a825; --yellow-soft:#fff8e1; --ink:#1a1a1a; --mut:#666;
+    --line:#e0e0e0; --red:#c62828; --amber:#ef6c00; --grey:#607d8b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+       color:var(--ink);background:#fafafa}
+  header{background:linear-gradient(120deg,var(--green),var(--green2));color:#fff;
+         padding:20px 28px;display:flex;align-items:center;justify-content:space-between}
+  header .brand{font-size:22px;font-weight:700;letter-spacing:.3px}
+  header .brand span{color:var(--yellow)}
+  header .meta{font-size:13px;opacity:.9;text-align:right}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 28px 60px}
+  h2{font-size:15px;text-transform:uppercase;letter-spacing:.6px;color:var(--green);
+     margin:30px 0 12px;border-bottom:2px solid var(--yellow);padding-bottom:6px;display:inline-block}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:6px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;
+       box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .kpi .v{font-size:26px;font-weight:700;color:var(--green)}
+  .kpi .l{font-size:12px;color:var(--mut);margin-top:3px}
+  .kpi.accent{background:var(--yellow-soft);border-color:#ffe082}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);
+        border-radius:10px;overflow:hidden;font-size:14px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #f0f0f0}
+  th{background:var(--green-soft);color:var(--green);font-size:12px;text-transform:uppercase;
+     letter-spacing:.4px}
+  tr:last-child td{border-bottom:none}
+  .pair{font-weight:600}
+  .sub{color:var(--mut);font-size:12px}
+  .badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:700;color:#fff}
+  .SELL{background:var(--red)} .WAIT{background:var(--green2)} .HOLD{background:var(--grey)}
+  .LOW_CONFIDENCE{background:var(--amber)} .INSUFFICIENT_DATA{background:#9e9e9e}
+  .hz{white-space:nowrap}
+  .up{color:var(--green2);font-weight:600} .down{color:var(--red);font-weight:600}
+  .pill{font-size:11px;padding:2px 7px;border-radius:12px;background:var(--green-soft);color:var(--green)}
+  .warn{color:var(--amber);font-weight:600}
+  footer{color:var(--mut);font-size:12px;margin-top:34px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Kisan<span>IQ</span> · Admin</div>
+  <div class="meta">
+    Gwalior–Chambal launch region<br>
+    Latest price data: <b>{{ kpis.latest_data or '—' }}</b>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="kpis">
+    <div class="kpi accent"><div class="v">{{ kpis.active_pairs }}</div><div class="l">Active pairs</div></div>
+    <div class="kpi"><div class="v">{{ kpis.farmers }}</div><div class="l">Registered farmers</div></div>
+    <div class="kpi"><div class="v">{{ '%.1f'|format(kpis.avg_da) if kpis.avg_da is not none else '—' }}%</div><div class="l">Avg directional accuracy</div></div>
+    <div class="kpi"><div class="v">{{ '%.2f'|format(kpis.avg_mape) if kpis.avg_mape is not none else '—' }}%</div><div class="l">Avg MAPE</div></div>
+    <div class="kpi"><div class="v">{{ '{:,}'.format(kpis.price_rows) }}</div><div class="l">Price rows</div></div>
+    <div class="kpi"><div class="v">{{ kpis.predictions }}</div><div class="l">Live predictions</div></div>
+  </div>
+
+  <h2>Pairs &amp; current advisory</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Pair</th><th>Latest price</th><th>History</th>
+        <th>t+7 forecast → decision</th><th>t+14 forecast → decision</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in pairs %}
+      <tr>
+        <td>
+          <div class="pair">{{ p.crop }} @ {{ p.mandi }}</div>
+          <div class="sub">{{ p.district }} · gate {{ '%.0f'|format(p.reporting_pct) if p.reporting_pct else '—' }}%</div>
+        </td>
+        <td>
+          {% if p.price %}₹{{ '%.0f'|format(p.price) }}<div class="sub">{{ p.price_date }}
+            {% if p.stale_days is not none and p.stale_days > 7 %}<span class="warn">· {{ p.stale_days }}d old</span>{% endif %}
+          </div>{% else %}—{% endif %}
+        </td>
+        <td>{{ p.history_days }} days</td>
+        {% for hz in p.horizons %}
+        <td class="hz">
+          {% if hz.pred %}
+            <span class="badge {{ hz.pred.state }}">{{ hz.pred.state }}</span>
+            <span class="{{ 'up' if hz.pred.move >= 0 else 'down' }}">{{ '%+.1f'|format(hz.pred.move) }}%</span>
+            <div class="sub">₹{{ '%.0f'|format(hz.pred.lo) }}–{{ '%.0f'|format(hz.pred.hi) }}
+              · conf {{ '%.0f'|format(hz.pred.conf*100) }}%
+              {% if hz.da %}· DA {{ '%.0f'|format(hz.da) }}%{% endif %}</div>
+            <div class="sub">→ {{ hz.pred.target }}{% if hz.pred.actual %} · actual ₹{{ '%.0f'|format(hz.pred.actual) }}{% endif %}</div>
+          {% else %}<span class="sub">no forecast</span>{% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Data health</h2>
+  <table>
+    <thead><tr><th>Crop</th><th>Price rows</th><th>Mandis</th><th>Latest date</th></tr></thead>
+    <tbody>
+      {% for h in health %}
+      <tr>
+        <td class="pair">{{ h.crop }}</td>
+        <td>{{ '{:,}'.format(h.rows) }}</td>
+        <td>{{ h.mandis }}</td>
+        <td>{{ h.latest }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <footer>KisanIQ MVP · decisions are model estimates, not guarantees · advisory wording hedged (Hindi/Hinglish)</footer>
+</div>
+</body>
+</html>

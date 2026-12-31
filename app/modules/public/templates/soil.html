@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Soil → Fertiliser Plan · KisanIQ{% endblock %}
+{% block body %}
+<div class="container" style="max-width:860px;padding:36px 24px 0">
+  <div class="eyebrow">Soil → Fertiliser Plan <span class="badge LIVE">LIVE · FREE</span></div>
+  <h1 style="font-size:clamp(26px,4vw,38px);margin-top:8px">Right fertiliser, right amount</h1>
+  <p class="lead" style="margin-top:10px">Enter what your Soil Health Card says (Low / Medium / High) and your crop. We compute exact Urea / DAP / MOP amounts from ICAR norms — so you don't over-buy. Numbers come from published tables, never guessed.</p>
+
+  <form method="get" action="/soil" class="card" style="padding:20px;margin-top:20px">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+      <label style="flex:2;min-width:160px;font-weight:600;font-size:14px">Crop
+        <select name="crop" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--card);color:var(--ink)">
+          <option value="">Choose…</option>
+          {% for c in crops %}<option value="{{ c.key }}" {{ 'selected' if crop==c.key else '' }}>{{ c.name }} · {{ c.hindi }}</option>{% endfor %}
+        </select>
+      </label>
+      <label style="flex:1;min-width:110px;font-weight:600;font-size:14px">Land (acres)
+        <input name="acres" type="number" step="0.1" min="0.1" value="{{ acres or 1 }}"
+               style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--card);color:var(--ink)">
+      </label>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px">
+      {% macro rating(field, label, val) %}
+      <label style="flex:1;min-width:120px;font-weight:600;font-size:13px">{{ label }}
+        <select name="{{ field }}" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:9px;margin-top:5px;background:var(--card);color:var(--ink)">
+          <option value="low" {{ 'selected' if val=='low' else '' }}>Low</option>
+          <option value="medium" {{ 'selected' if val=='medium' else '' }}>Medium</option>
+          <option value="high" {{ 'selected' if val=='high' else '' }}>High</option>
+        </select>
+      </label>
+      {% endmacro %}
+      {{ rating('n', 'Nitrogen (N)', n) }}
+      {{ rating('p', 'Phosphorus (P)', p) }}
+      {{ rating('k', 'Potash (K)', k) }}
+      {{ rating('oc', 'Organic carbon', oc) }}
+      {{ rating('s', 'Sulphur (S)', s) }}
+      <label style="flex:1;min-width:120px;font-weight:600;font-size:13px">Soil pH
+        <select name="ph" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:9px;margin-top:5px;background:var(--card);color:var(--ink)">
+          <option value="acidic" {{ 'selected' if ph=='acidic' else '' }}>Acidic (&lt;6.5)</option>
+          <option value="neutral" {{ 'selected' if ph=='neutral' else '' }}>Neutral (6.5–7.5)</option>
+          <option value="alkaline" {{ 'selected' if ph=='alkaline' else '' }}>Alkaline (&gt;7.5)</option>
+        </select>
+      </label>
+    </div>
+    <button type="submit" class="btn" style="margin-top:16px">Get my fertiliser plan →</button>
+    <p class="mut" style="font-size:12px;margin-top:10px">📷 Don't have the numbers? Soil Health Card photo-scan is coming soon — for now read the Low/Medium/High ratings printed on your card. <a href="/tool/soil">About this →</a></p>
+  </form>
+
+  {% if crop and not result %}
+  <div class="card" style="padding:16px 18px;margin-top:16px">Couldn't build a plan for that crop. Please pick a crop from the list.</div>
+  {% endif %}
+
+  {% if result %}
+  {% set r = result %}
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:26px">
+    <h2 style="font-size:22px">Plan for {{ r.crop }} · {{ r.crop_hindi }} <span class="mut" style="font-weight:500;font-size:15px">({{ '%g'|format(r.acres) }} acre)</span></h2>
+    <button class="btn ghost" style="padding:7px 14px" onclick="speak(document.getElementById('planText').innerText)">🔊 सुनें</button>
+  </div>
+
+  <!-- Fertiliser amounts -->
+  <div class="card" style="padding:20px;margin-top:14px" id="planText">
+    <b style="font-size:16px">🧪 खाद की मात्रा (आपके {{ '%g'|format(r.acres) }} एकड़ के लिए)</b>
+    <div style="display:grid;gap:10px;margin-top:14px">
+      {% for f in r.fertilisers %}
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--green-x)">
+        <div><b style="font-size:16px">{{ f.name }} · {{ f.hindi }}</b><div class="mut" style="font-size:12px">{{ f.supplies }}</div></div>
+        <div style="text-align:right"><div style="font-size:22px;font-weight:900;color:var(--green)">{{ f.kg }} kg</div><div class="mut" style="font-size:12px">≈ {{ '%.1f'|format(f.kg/50) }} बोरी (50kg)</div></div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if r.needs_sulphur %}<p class="mut" style="font-size:13px;margin-top:12px">🌻 यह फ़सल सल्फर पसंद करती है — जिप्सम तेल/दाने की गुणवत्ता बढ़ाता है।</p>{% endif %}
+  </div>
+
+  <!-- Application schedule -->
+  <div class="card" style="padding:20px;margin-top:16px">
+    <b style="font-size:16px">📅 कब डालें (split application)</b>
+    <div style="display:grid;gap:10px;margin-top:12px">
+      {% for step in r.schedule %}
+      <div style="display:flex;gap:12px">
+        <div style="min-width:8px;padding-top:6px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green)"></span></div>
+        <div><b style="font-size:14px">{{ step.when }}</b><div style="font-size:14px">{{ step.what }}</div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- pH + organic -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px">
+    <div class="card" style="padding:18px">
+      <b style="font-size:15px">⚗️ मिट्टी का pH — {{ r.ph_label }}</b>
+      <p style="font-size:14px;margin:8px 0 0">{{ r.ph_note }}</p>
+    </div>
+    <div class="card" style="padding:18px">
+      <b style="font-size:15px">🌱 जैविक / जैव-उर्वरक</b>
+      <ul style="margin:8px 0 0;padding-left:18px;font-size:14px;display:grid;gap:6px">
+        {% for o in r.organic %}<li>{{ o }}</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="padding:16px 18px;margin-top:16px;font-size:13px">
+    ⚠️ {{ r.note }}<br><br>
+    कीट/रोग के लिए → <a href="/disease">रोग-जाँच</a> या <a href="/consult">विशेषज्ञ से पूछें</a>. KCC हेल्पलाइन: 1800-180-1551.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

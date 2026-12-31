@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ t.title }} · KisanIQ{% endblock %}
+{% block body %}
+<section style="position:relative;overflow:hidden">
+  <div style="position:absolute;inset:0;z-index:-1;
+    background:radial-gradient(55% 60% at 15% 0%, color-mix(in srgb,var(--green) 16%,transparent), transparent 60%),
+               radial-gradient(45% 50% at 95% 10%, color-mix(in srgb,var(--gold) 10%,transparent), transparent 60%);"></div>
+  <div class="container" style="padding:56px 24px 30px">
+    <div style="width:64px;height:64px;border-radius:18px;background:var(--green-x);display:grid;place-items:center;font-size:34px">{{ t.icon }}</div>
+    <div style="margin-top:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h1 style="font-size:clamp(30px,4.4vw,46px)">{{ t.title }}</h1>
+      <span class="badge {{ t.status }}">{{ t.status }}</span>
+    </div>
+    <p class="lead" style="max-width:620px;margin-top:14px">{{ t.tagline }}</p>
+    <div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap">
+      <a href="/register" class="btn">Register to get notified →</a>
+      <a href="/features" class="btn ghost">See full roadmap</a>
+    </div>
+  </div>
+</section>
+
+<div class="container" style="display:grid;grid-template-columns:1.3fr .7fr;gap:26px;margin-top:30px">
+  <!-- what it will do -->
+  <div class="reveal">
+    <h2 style="font-size:24px">What it will do</h2>
+    <div class="card" style="padding:8px 22px;margin-top:14px">
+      {% for p in t.points %}
+      <div style="display:flex;gap:12px;padding:13px 0;border-top:1px solid var(--line-2)">
+        <span style="color:var(--green);font-weight:900">✓</span><div>{{ p }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="mut" style="margin-top:14px;font-size:14px">Who does this today: <b style="color:var(--ink)">{{ t.competitor }}</b> — we're combining these into one Hindi, WhatsApp-first, voice-enabled channel.</p>
+  </div>
+
+  <!-- reserved integration -->
+  <div class="reveal">
+    <div class="glass" style="padding:22px">
+      <div style="display:flex;align-items:center;gap:8px"><span class="badge {{ t.status }}">{{ t.status }}</span><b>Reserved integration</b></div>
+      <p class="mut" style="font-size:13px;margin:10px 0 14px">This feature is designed and wired for drop-in build — not a placeholder.</p>
+      {% if t.integration %}
+      <div style="font-size:13px;display:grid;gap:10px">
+        <div><div class="mut" style="font-size:11px;text-transform:uppercase;letter-spacing:.5px">Provider</div><b>{{ t.integration.provider }}</b></div>
+        <div><div class="mut" style="font-size:11px;text-transform:uppercase;letter-spacing:.5px">Implements</div><code style="font-size:12px">{{ t.integration.implements }}</code></div>
+        <div><div class="mut" style="font-size:11px;text-transform:uppercase;letter-spacing:.5px">Reserved table</div><code style="font-size:12px">{{ t.integration.reserved_table }}</code></div>
+        <div><div class="mut" style="font-size:11px;text-transform:uppercase;letter-spacing:.5px">Live status endpoint</div>
+          <a href="/api/future/{{ t.integration.key }}" style="font-size:12px">/api/future/{{ t.integration.key }}</a></div>
+      </div>
+      {% else %}
+      <p class="mut" style="font-size:13px">Content-led feature — no external model needed at launch.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="container" style="margin-top:40px">
+  <div style="border-radius:22px;padding:40px 28px;text-align:center;background:linear-gradient(135deg,var(--green-d),var(--green));color:#fff;box-shadow:var(--shadow-lg)">
+    <h2 style="color:#fff">Want this for your farm?</h2>
+    <p style="opacity:.92;max-width:480px;margin:10px auto 0">Register now — you'll get our live price advisory today, and this the moment it ships.</p>
+    <div style="margin-top:20px"><a href="/register" class="btn gold">Register free →</a></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Features · KisanIQ{% endblock %}
+{% block body %}
+<div class="wrap">
+  <h1 style="font-size:28px">Feature roadmap</h1>
+  <p class="mut">Honest status on everything — what works today, what's building, and what's designed and reserved.
+    <span class="badge LIVE">LIVE</span> {{ counts.LIVE }} &nbsp;
+    <span class="badge BUILDING">BUILDING</span> {{ counts.BUILDING }} &nbsp;
+    <span class="badge PLANNED">PLANNED</span> {{ counts.PLANNED }}</p>
+
+  {% for layer, feats in by_layer.items() %}
+  <h2>{{ labels[layer] }}</h2>
+  <table>
+    <thead><tr><th style="width:70px">Status</th><th>Feature</th><th>What it does</th><th>Who does it today</th></tr></thead>
+    <tbody>
+      {% for f in feats %}
+      <tr>
+        <td><span class="badge {{ f.status }}">{{ f.status }}</span></td>
+        <td><b>{{ f.name }}</b><div class="mut" style="font-size:11px">{{ f.code }}{% if f.hook %} · hook: {{ f.hook }}{% endif %}</div></td>
+        <td class="mut" style="font-size:13px">{{ f.desc }}</td>
+        <td class="mut" style="font-size:13px">{{ f.competitor }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+
+  <p class="mut" style="margin-top:24px;font-size:13px">
+    PLANNED features have live API routes stubbed at <code>/api/future/&lt;hook&gt;</code> — the integration
+    point exists in code (provider, function signature, reserved table) so building them is drop-in, not a rewrite.
+  </p>
+  <a href="/register" class="btn yellow">Register free</a>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Ask an Expert · KisanIQ{% endblock %}
+{% block body %}
+<div class="container" style="max-width:760px;padding:34px 24px 0">
+  <div class="eyebrow">Expert Consultation <span class="badge LIVE">LIVE · FREE</span></div>
+  <h1 style="font-size:clamp(26px,4vw,38px);margin-top:8px">Ask an agri-expert</h1>
+  <p class="lead" style="margin-top:10px">Send your question — it routes to a KVK / agronomist. Async chat works now; live voice &amp; video calls are coming.</p>
+
+  <form method="post" action="/consult" class="card" style="padding:20px;margin-top:20px;display:grid;gap:12px">
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <label style="flex:1;min-width:160px;font-weight:600;font-size:14px">Topic
+        <select name="topic" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--card);color:var(--ink)">
+          {% for t in topics %}<option>{{ t }}</option>{% endfor %}
+        </select>
+      </label>
+      <label style="flex:1;min-width:140px;font-weight:600;font-size:14px">Crop
+        <input name="crop" placeholder="e.g. Mustard" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--card);color:var(--ink)">
+      </label>
+    </div>
+    <label style="font-weight:600;font-size:14px">Your question
+      <textarea name="message" required rows="4" placeholder="Apni samasya vistaar se likhein…" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--card);color:var(--ink);font-family:inherit"></textarea>
+    </label>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <span style="font-weight:600;font-size:14px">Preferred:</span>
+      <label style="font-size:14px"><input type="radio" name="mode" value="chat" checked> 💬 Chat</label>
+      <label style="font-size:14px"><input type="radio" name="mode" value="voice"> 🎙️ Voice <span class="badge BUILDING" style="font-size:9px">soon</span></label>
+      <label style="font-size:14px"><input type="radio" name="mode" value="video"> 📹 Video <span class="badge BUILDING" style="font-size:9px">soon</span></label>
+    </div>
+    {% if not farmer %}
+    <div style="display:flex;gap:10px">
+      <input name="name" placeholder="Your name" style="flex:1;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)">
+      <input name="phone" placeholder="Phone" style="flex:1;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)">
+    </div>
+    {% endif %}
+    <button class="btn" style="justify-content:center">Send to expert →</button>
+  </form>
+
+  {% if mine %}
+  <h2 style="font-size:20px;margin-top:30px">Your requests</h2>
+  <div style="display:grid;gap:10px;margin-top:12px">
+    {% for c in mine %}
+    <div class="card" style="padding:14px 16px">
+      <div style="display:flex;justify-content:space-between"><b>{{ c.topic }}{% if c.crop %} · {{ c.crop }}{% endif %}</b>
+        <span class="badge {{ 'BUILDING' if c.status=='new' else 'LIVE' }}">{{ c.status }}</span></div>
+      <p class="mut" style="font-size:13px;margin:6px 0 0">{{ c.message }}</p>
+      <div class="mut" style="font-size:11px;margin-top:6px">{{ c.mode }} · {{ c.created_at.strftime('%d %b %Y') if c.created_at else '' }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <p class="mut" style="font-size:12px;margin-top:18px">For urgent help, call Kisan Call Centre 1800-180-1551 (free). See <a href="/help">Help</a>.</p>
+</div>
+{% endblock %}

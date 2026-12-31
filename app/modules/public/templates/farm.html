@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}My Farm · KisanIQ{% endblock %}
+{% block body %}
+<div class="container" style="padding:34px 24px 0">
+  <div class="eyebrow">Farm Management <span class="badge LIVE">LIVE · FREE</span></div>
+  <h1 style="font-size:clamp(26px,4vw,38px);margin-top:8px">My Farm</h1>
+
+  {% if not farmer %}
+    <div class="card" style="padding:24px;margin-top:20px;text-align:center">
+      <p class="lead">Log in to track your fields, expenses and income.</p>
+      <div style="margin-top:14px"><a href="/register" class="btn">Register free</a> <a href="/login" class="btn ghost">Log in</a></div>
+    </div>
+  {% else %}
+
+  <!-- Summary -->
+  <div style="margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px">
+    {% set s = summary %}
+    <div class="card" style="padding:16px"><div style="font-size:22px;font-weight:900;color:var(--green)">₹{{ '{:,}'.format(s.income) }}</div><div class="mut" style="font-size:12px">Total income</div></div>
+    <div class="card" style="padding:16px"><div style="font-size:22px;font-weight:900;color:var(--red)">₹{{ '{:,}'.format(s.expense) }}</div><div class="mut" style="font-size:12px">Total expense</div></div>
+    <div class="card" style="padding:16px"><div style="font-size:22px;font-weight:900;color:{{ 'var(--green)' if s.net>=0 else 'var(--red)' }}">₹{{ '{:,}'.format(s.net) }}</div><div class="mut" style="font-size:12px">Net profit</div></div>
+    <div class="card" style="padding:16px"><div style="font-size:22px;font-weight:900">{{ s.fields }}</div><div class="mut" style="font-size:12px">{{ s.acres }} acres</div></div>
+  </div>
+
+  <div style="margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+
+    <!-- Fields -->
+    <div>
+      <h2 style="font-size:20px">🌾 My fields</h2>
+      <div class="card" style="padding:16px;margin-top:12px">
+        {% if fields %}
+          {% for f in fields %}
+          <div style="padding:11px 0;border-top:1px solid var(--line-2)">
+            <b>{{ f.name }}</b> {% if f.crop %}<span class="mut">· {{ f.crop }}</span>{% endif %}
+            <div class="mut" style="font-size:12px">{% if f.area_acres %}{{ f.area_acres }} acres{% endif %}{% if f.sowing_date %} · sown {{ f.sowing_date }}{% endif %}{% if f.notes %} · {{ f.notes }}{% endif %}</div>
+          </div>
+          {% endfor %}
+        {% else %}<p class="mut" style="font-size:14px">No fields yet — add your first below.</p>{% endif %}
+      </div>
+      <form method="post" action="/farm/field" class="card" style="padding:16px;margin-top:12px;display:grid;gap:10px">
+        <b style="font-size:14px">➕ Add a field</b>
+        <input name="name" required placeholder="Field name (e.g. North plot)" style="padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)">
+        <div style="display:flex;gap:8px">
+          <input name="crop" placeholder="Crop" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)">
+          <input name="area" type="number" step="0.1" placeholder="Acres" style="width:90px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)">
+        </div>
+        <label class="mut" style="font-size:12px">Sowing date<input name="sowing" type="date" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);margin-top:4px"></label>
+        <button class="btn" style="justify-content:center">Add field</button>
+      </form>
+    </div>
+
+    <!-- Ledger -->
+    <div>
+      <h2 style="font-size:20px">📒 Expense &amp; income</h2>
+      <form method="post" action="/farm/ledger" class="card" style="padding:16px;margin-top:12px;display:grid;gap:10px">
+        <div style="display:flex;gap:8px">
+          <select name="kind" id="kind" onchange="syncCats()" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)">
+            <option value="expense">Expense</option><option value="income">Income</option>
+          </select>
+          <select name="category" id="cat" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)"></select>
+        </div>
+        <div style="display:flex;gap:8px">
+          <input name="amount" type="number" step="1" required placeholder="Amount ₹" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)">
+          <input name="entry_date" type="date" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)">
+        </div>
+        <input name="note" placeholder="Note (optional)" style="padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)">
+        <button class="btn" style="justify-content:center">Add entry</button>
+      </form>
+      <div class="card" style="padding:8px 16px;margin-top:12px">
+        {% if ledger %}
+          {% for e in ledger %}
+          <div style="display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line-2)">
+            <div><b>{{ e.category or e.kind }}</b> <span class="mut" style="font-size:12px">· {{ e.entry_date }}{% if e.note %} · {{ e.note }}{% endif %}</span></div>
+            <div class="{{ 'up' if e.kind=='income' else 'down' }}">{{ '+' if e.kind=='income' else '−' }}₹{{ '{:,}'.format(e.amount|int) }}</div>
+          </div>
+          {% endfor %}
+        {% else %}<p class="mut" style="font-size:14px">No entries yet.</p>{% endif %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+<script>
+  var EX={{ expense_cats|tojson }}, IN={{ income_cats|tojson }};
+  function syncCats(){var k=document.getElementById('kind').value,c=document.getElementById('cat');
+    c.innerHTML=''; (k==='income'?IN:EX).forEach(function(x){var o=document.createElement('option');o.value=x;o.textContent=x;c.appendChild(o);});}
+  if(document.getElementById('kind')) syncCats();
+</script>
+{% endblock %}

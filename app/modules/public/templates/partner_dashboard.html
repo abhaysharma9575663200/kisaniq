@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Partner Dashboard · KisanIQ{% endblock %}
+{% block body %}
+<div class="container" style="max-width:860px;padding:36px 24px 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div>
+      <div class="eyebrow">Partner Portal <span class="badge LIVE">{{ partner.role.replace('_',' ')|title }}</span></div>
+      <h1 style="font-size:clamp(24px,4vw,32px);margin-top:6px">नमस्ते, {{ partner.name }}</h1>
+    </div>
+    <a href="/partner/logout" class="btn ghost" style="padding:8px 16px">Log out</a>
+  </div>
+
+  {% if ok == 'ok' %}<div class="card" style="padding:12px 16px;margin-top:16px;background:var(--green-x);border:none;font-size:14px">✅ Saved — thank you. Farmers will see this.</div>
+  {% elif ok == 'err' %}<div class="card" style="padding:12px 16px;margin-top:16px;color:var(--red);font-size:14px">Couldn't save — please check the fields and try again.</div>{% endif %}
+
+  {# ---------------- MANDI OWNER ---------------- #}
+  {% if partner.role == 'mandi_owner' %}
+  <p class="lead" style="margin-top:12px">Post today's price &amp; arrivals for your mandi. This supplements official data and feeds the farmer price forecast directly.</p>
+  <form method="post" action="/partner/price" class="card" style="padding:20px;margin-top:16px">
+    <b style="font-size:16px">📈 Post mandi price</b>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px">
+      <label style="flex:1;min-width:130px;font-weight:600;font-size:13px">Crop
+        <select name="crop_id" required style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;margin-top:5px;background:var(--card);color:var(--ink)">
+          {% for c in crops %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+        </select></label>
+      <label style="flex:1;min-width:120px;font-weight:600;font-size:13px">Date
+        <input name="price_date" type="date" value="{{ today }}" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;margin-top:5px;background:var(--card);color:var(--ink)"></label>
+      <label style="flex:1;min-width:110px;font-weight:600;font-size:13px">Modal ₹/qtl
+        <input name="modal" type="number" step="1" required style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;margin-top:5px;background:var(--card);color:var(--ink)"></label>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px">
+      <label style="flex:1;min-width:110px;font-weight:600;font-size:13px">Min ₹/qtl
+        <input name="min_price" type="number" step="1" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;margin-top:5px;background:var(--card);color:var(--ink)"></label>
+      <label style="flex:1;min-width:110px;font-weight:600;font-size:13px">Max ₹/qtl
+        <input name="max_price" type="number" step="1" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;margin-top:5px;background:var(--card);color:var(--ink)"></label>
+      <label style="flex:1;min-width:120px;font-weight:600;font-size:13px">Arrivals (qtl)
+        <input name="arrivals" type="number" step="1" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;margin-top:5px;background:var(--card);color:var(--ink)"></label>
+    </div>
+    <button type="submit" class="btn" style="margin-top:14px">Post price →</button>
+  </form>
+
+  <h2 style="font-size:18px;margin-top:26px">Your recent entries</h2>
+  <div class="card" style="padding:6px 0;margin-top:12px;overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse;font-size:14px">
+      <thead><tr style="text-align:left;color:var(--mut)"><th style="padding:10px 16px">Date</th><th>Crop</th><th>Modal</th><th>Min–Max</th><th>Arrivals</th></tr></thead>
+      <tbody>
+        {% for p in prices %}
+        <tr style="border-top:1px solid var(--line)"><td style="padding:10px 16px">{{ p.date }}</td><td>{{ p.crop }}</td><td>₹{{ p.modal|round|int }}</td><td>{% if p.min %}₹{{ p.min|round|int }}–{{ p.max|round|int }}{% else %}—{% endif %}</td><td>{{ p.arrivals|round|int if p.arrivals else '—' }}</td></tr>
+        {% else %}<tr><td colspan="5" style="padding:16px;color:var(--mut)">No entries yet — post your first price above.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {# ---------------- FACTORY OWNER ---------------- #}
+  {% elif partner.role == 'factory_owner' %}
+  <p class="lead" style="margin-top:12px">Post what you want to buy. Farmers see your demand alongside our sell/wait forecast — so they can sell to you at the right time.</p>
+  <form method="post" action="/partner/demand" class="card" style="padding:20px;margin-top:16px">
+    <b style="font-size:16px">🏭 Post buying demand</b>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px">
+      <label style="flex:1;min-width:130px;font-weight:600;font-size:13px">Crop
+        <select name="crop_id" required style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;margin-top:5px;background:var(--card);color:var(--ink)">
+          {% for c in crops %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+        </select></label>
+      <label style="flex:1;min-width:120px;font-weight:600;font-size:13px">Quantity (qtl)
+        <input name="quantity" type="number" step="1" required style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;margin-top:5px;background:var(--card);color:var(--ink)"></label>
+      <label style="flex:1;min-width:120px;font-weight:600;font-size:13px">Buy price ₹/qtl
+        <input name="buy_price" type="number" step="1" required style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;margin-top:5px;background:var(--card);color:var(--ink)"></label>
+      <label style="flex:1;min-width:120px;font-weight:600;font-size:13px">Valid till
+        <input name="valid_till" type="date" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;margin-top:5px;background:var(--card);color:var(--ink)"></label>
+    </div>
+    <label style="font-weight:600;font-size:13px;display:block;margin-top:10px">Notes (quality, pickup, contact)
+      <input name="notes" maxlength="500" placeholder="e.g. FAQ grade, pickup at factory gate" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;margin-top:5px;background:var(--card);color:var(--ink)"></label>
+    <button type="submit" class="btn" style="margin-top:14px">Post demand →</button>
+  </form>
+
+  <h2 style="font-size:18px;margin-top:26px">Your active demand</h2>
+  <div style="display:grid;gap:10px;margin-top:12px">
+    {% for d in demands %}
+    <div class="card" style="padding:16px 18px">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <b style="font-size:15px">{{ d.crop }} · {{ d.qty|round|int }} qtl @ ₹{{ d.buy_price|round|int }}/qtl</b>
+        <span class="mut" style="font-size:13px">{% if d.valid_till %}valid till {{ d.valid_till }}{% else %}open{% endif %}</span>
+      </div>
+      {% if d.notes %}<div class="mut" style="font-size:13px;margin-top:6px">{{ d.notes }}</div>{% endif %}
+    </div>
+    {% else %}<div class="card" style="padding:16px;color:var(--mut)">No demand posted yet — post your first requirement above.</div>{% endfor %}
+  </div>
+
+  {# ---------------- ADMIN ---------------- #}
+  {% elif partner.role == 'admin' %}
+  <p class="lead" style="margin-top:12px">Partner oversight.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:16px">
+    {% for label,val in [('Partners',overview.partners),('Mandi owners',overview.mandi_owners),('Factory owners',overview.factory_owners),('Price rows',overview.mandi_price_rows),('Demand rows',overview.demand_rows)] %}
+    <div class="card" style="padding:18px"><div class="mut" style="font-size:12px">{{ label }}</div><div style="font-size:28px;font-weight:900;color:var(--green)">{{ val }}</div></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <p class="mut" style="font-size:12px;margin-top:24px">Every change is audit-logged. KisanIQ shows your data to farmers but never trades on your behalf.</p>
+</div>
+{% endblock %}

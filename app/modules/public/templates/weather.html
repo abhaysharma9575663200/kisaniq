@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Weather · KisanIQ{% endblock %}
+{% block body %}
+<div class="container" style="max-width:820px;padding:36px 24px 0">
+  <div class="eyebrow">Weather Intelligence <span class="badge LIVE">LIVE · FREE</span></div>
+  <h1 style="font-size:clamp(28px,4vw,40px);margin-top:8px">Weather for your area</h1>
+  <p class="lead" style="margin-top:10px">Search any town or village in India — today's weather and the next 7 days. Free live data from Open-Meteo.</p>
+
+  <!-- Search -->
+  <form method="get" action="/weather" class="card" style="padding:16px;margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <input name="q" value="{{ query or '' }}" placeholder="Type a place — e.g. Gohad, Bhind, Indore…"
+           style="flex:1;min-width:200px;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink)">
+    <button type="submit" class="btn">Search →</button>
+  </form>
+  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <span class="mut" style="font-size:12px">Quick:</span>
+    {% for name in chips %}
+      <a href="/weather?q={{ name }}" class="tool" style="border:1px solid var(--line)">{{ name }}</a>
+    {% endfor %}
+  </div>
+
+  {% if not_found %}
+    <div class="card" style="padding:22px;margin-top:20px">Couldn't find “<b>{{ query }}</b>”. Try a nearby town or district name.</div>
+  {% endif %}
+
+  {% set w = location %}
+  {% if w %}
+  <!-- Today -->
+  <div class="card" style="padding:22px;margin-top:20px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:22px;font-weight:800">{{ w.name }} <span class="mut" style="font-weight:500">· {{ w.district }}</span></div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:8px">
+          <span style="font-size:44px">{{ w.current.emoji }}</span>
+          <div>
+            <div style="font-size:32px;font-weight:900">{{ '%.0f'|format(w.current.temp) }}°C</div>
+            <div class="mut" style="font-size:13px">{{ w.current.text }} · humidity {{ w.current.humidity }}% · wind {{ '%.0f'|format(w.current.wind) }} km/h</div>
+          </div>
+        </div>
+      </div>
+      <div style="max-width:340px;background:var(--green-x);border-radius:12px;padding:12px 14px;font-size:13.5px">
+        <b>🌱 खेती सुझाव:</b> {{ w.hint }}
+      </div>
+    </div>
+
+    <!-- 7-day chart (SVG) -->
+    {% set tmaxs = w.days|map(attribute='tmax')|list %}
+    {% set tmins = w.days|map(attribute='tmin')|list %}
+    {% set hi = tmaxs|max %}{% set lo = tmins|min %}
+    {% set span = (hi - lo) if (hi - lo) > 0 else 1 %}
+    {% set n = w.days|length %}
+    {% set ns = namespace(maxpts='', minpts='') %}
+    {% for d in w.days %}
+      {% set x = 48 + loop.index0 * (604 / (n-1 if n>1 else 1)) %}
+      {% set ymax = 150 - (d.tmax - lo) / span * 118 %}
+      {% set ymin = 150 - (d.tmin - lo) / span * 118 %}
+      {% set ns.maxpts = ns.maxpts ~ ('%.1f'|format(x)) ~ ',' ~ ('%.1f'|format(ymax)) ~ ' ' %}
+      {% set ns.minpts = ns.minpts ~ ('%.1f'|format(x)) ~ ',' ~ ('%.1f'|format(ymin)) ~ ' ' %}
+    {% endfor %}
+    <div style="margin-top:18px;overflow-x:auto">
+    <svg viewBox="0 0 660 240" style="width:100%;min-width:520px;height:auto" role="img" aria-label="7-day temperature and rain">
+      <!-- rain bars -->
+      {% for d in w.days %}
+        {% set x = 48 + loop.index0 * (604 / (n-1 if n>1 else 1)) %}
+        {% set pct = d.rain_pct or 0 %}
+        {% set bh = pct / 100 * 46 %}
+        <rect x="{{ '%.1f'|format(x-13) }}" y="{{ '%.1f'|format(206 - bh) }}" width="26" height="{{ '%.1f'|format(bh) }}"
+              rx="3" fill="var(--green-l)" opacity="0.30"></rect>
+        {% if pct %}<text x="{{ '%.1f'|format(x) }}" y="202" text-anchor="middle" font-size="9" fill="var(--green-d)">💧{{ pct }}%</text>{% endif %}
+      {% endfor %}
+      <!-- temp lines -->
+      <polyline points="{{ ns.maxpts }}" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round"></polyline>
+      <polyline points="{{ ns.minpts }}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linejoin="round"></polyline>
+      {% for d in w.days %}
+        {% set x = 48 + loop.index0 * (604 / (n-1 if n>1 else 1)) %}
+        {% set ymax = 150 - (d.tmax - lo) / span * 118 %}
+        {% set ymin = 150 - (d.tmin - lo) / span * 118 %}
+        <circle cx="{{ '%.1f'|format(x) }}" cy="{{ '%.1f'|format(ymax) }}" r="3" fill="var(--red)"></circle>
+        <text x="{{ '%.1f'|format(x) }}" y="{{ '%.1f'|format(ymax-8) }}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">{{ '%.0f'|format(d.tmax) }}°</text>
+        <circle cx="{{ '%.1f'|format(x) }}" cy="{{ '%.1f'|format(ymin) }}" r="3" fill="var(--green)"></circle>
+        <text x="{{ '%.1f'|format(x) }}" y="{{ '%.1f'|format(ymin+16) }}" text-anchor="middle" font-size="10" fill="var(--mut)">{{ '%.0f'|format(d.tmin) }}°</text>
+        <text x="{{ '%.1f'|format(x) }}" y="230" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink-2)">{{ d.dow }}</text>
+        <text x="{{ '%.1f'|format(x) }}" y="{{ '%.1f'|format(ymax-22) }}" text-anchor="middle" font-size="13">{{ d.emoji }}</text>
+      {% endfor %}
+    </svg>
+    </div>
+    <div style="display:flex;gap:18px;justify-content:center;margin-top:6px;font-size:12px" class="mut">
+      <span><span style="color:var(--red)">●</span> Day high</span>
+      <span><span style="color:var(--green)">●</span> Night low</span>
+      <span><span style="color:var(--green-l)">▮</span> Rain chance</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <p class="mut" style="font-size:12px;margin-top:16px">Source: Open-Meteo (free weather API). Cached 30 min. Weather feeds into our price model next.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Live prices & forecasts · KisanIQ{% endblock %}
+{% block body %}
+<div class="wrap">
+  <h1 style="font-size:28px">Live prices &amp; forecasts</h1>
+  <p class="mut">Latest mandi price and our 7-day Sell/Wait/Hold call for each launch pair.
+    Advisories are model estimates, not guarantees.</p>
+
+  <table>
+    <thead><tr>
+      <th>Crop @ Mandi</th><th>Today</th><th>7-day decision</th>
+      <th>Expected range</th><th>Confidence</th><th>Target date</th>
+    </tr></thead>
+    <tbody>
+      {% for p in prices %}
+      <tr>
+        <td><b>{{ p.crop }}</b> @ {{ p.mandi }}<div class="mut" style="font-size:12px">{{ p.district }}</div></td>
+        <td>{% if p.price %}₹{{ '%.0f'|format(p.price) }}<div class="mut" style="font-size:11px">{{ p.price_date }}</div>{% else %}—{% endif %}</td>
+        <td><span class="badge {{ p.decision }}">{{ p.decision }}</span>
+          {% if p.move is not none %} <span class="{{ 'up' if p.move>=0 else 'down' }}">{{ '%+.1f'|format(p.move) }}%</span>{% endif %}</td>
+        <td>{% if p.lo %}₹{{ '%.0f'|format(p.lo) }}–{{ '%.0f'|format(p.hi) }}{% else %}—{% endif %}</td>
+        <td>{% if p.conf %}{{ '%.0f'|format(p.conf*100) }}%{% else %}—{% endif %}</td>
+        <td class="mut">{{ p.target or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p style="margin-top:20px"><a href="/register" class="btn yellow">Get these on WhatsApp — register free</a></p>
+</div>
+{% endblock %}

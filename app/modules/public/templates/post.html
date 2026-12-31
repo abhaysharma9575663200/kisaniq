@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} · KisanIQ{% endblock %}
+{% block body %}
+<div class="container" style="max-width:720px;padding:32px 24px 0">
+  <a href="/community" class="mut" style="font-size:13px">← Back to community</a>
+  <div class="card" style="padding:22px;margin-top:14px">
+    <div style="display:flex;justify-content:space-between;gap:10px">
+      <h1 style="font-size:24px">{{ post.title }}</h1>
+      <span class="mut" style="font-size:13px;white-space:nowrap">{{ post.label }}</span>
+    </div>
+    <p style="margin-top:10px;white-space:pre-wrap">{{ post.body }}</p>
+    <div class="mut" style="font-size:12px;margin-top:10px">— {{ post.author }}</div>
+  </div>
+
+  <h2 style="font-size:18px;margin-top:26px">💬 {{ post.replies|length }} replies</h2>
+  <div style="display:grid;gap:10px;margin-top:12px">
+    {% for r in post.replies %}
+    <div class="card" style="padding:14px 16px">
+      <p style="margin:0;white-space:pre-wrap">{{ r.body }}</p>
+      <div class="mut" style="font-size:12px;margin-top:6px">— {{ r.author }}</div>
+    </div>
+    {% else %}
+    <p class="mut" style="font-size:14px">No replies yet — be the first to help.</p>
+    {% endfor %}
+  </div>
+
+  <form method="post" action="/community/post/{{ post.id }}/reply" class="card" style="padding:16px;margin-top:16px;display:grid;gap:10px">
+    <b style="font-size:14px">Write a reply</b>
+    <textarea name="body" required rows="3" placeholder="Apna jawab likhein…" style="padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit"></textarea>
+    <button class="btn" style="justify-content:center">Reply</button>
+  </form>
+</div>
+{% endblock %}

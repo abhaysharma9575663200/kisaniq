@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Marketplace · KisanIQ{% endblock %}
+{% block body %}
+<div class="container" style="padding:34px 24px 0">
+  <div class="eyebrow">Marketplace <span class="badge LIVE">LIVE · FREE</span></div>
+  <h1 style="font-size:clamp(26px,4vw,38px);margin-top:8px">Buy inputs · Sell produce</h1>
+  <p class="lead" style="margin-top:10px">Reference prices for farm inputs, and a free board to list your produce for buyers. Contact is direct — no commission.</p>
+
+  {% if buyers %}
+  <!-- Buy-side signal: real demand posted by factory/bulk buyers via the Partner Portal -->
+  <div class="card" style="padding:20px;margin-top:22px;background:var(--green-x);border:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <b style="font-size:17px">🏭 Buyers want your crop <span class="badge LIVE">LIVE</span></b>
+      <span class="mut" style="font-size:12px">Posted by verified buyers — sell WHEN our forecast says, and TO WHOM here.</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px">
+      {% for b in buyers %}
+      <div class="card" style="padding:14px 16px">
+        <b style="font-size:15px">{{ b.crop }} · ₹{{ b.buy_price|round|int }}/qtl</b>
+        <div class="mut" style="font-size:13px;margin-top:4px">{{ b.buyer }} · wants {{ b.qty|round|int }} qtl</div>
+        {% if b.notes %}<div style="font-size:13px;margin-top:6px">{{ b.notes }}</div>{% endif %}
+        <div class="mut" style="font-size:12px;margin-top:6px">{% if b.valid_till %}valid till {{ b.valid_till }}{% else %}open{% endif %}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px;align-items:start">
+    <!-- Sell produce -->
+    <div>
+      <h2 style="font-size:20px">🌾 Sell your produce</h2>
+      <form method="post" action="/marketplace/sell" class="card" style="padding:16px;margin-top:12px;display:grid;gap:10px">
+        <div style="display:flex;gap:8px">
+          <input name="crop" required placeholder="Crop (e.g. Wheat)" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)">
+          <input name="quantity" type="number" step="1" required placeholder="Qtl" style="width:90px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)">
+        </div>
+        <div style="display:flex;gap:8px">
+          <input name="price" type="number" placeholder="Expected ₹/qtl" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)">
+          <input name="location" placeholder="Village / mandi" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)">
+        </div>
+        <input name="phone" placeholder="Contact phone" style="padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)">
+        <input name="note" placeholder="Note (quality, variety…)" style="padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)">
+        <button class="btn" style="justify-content:center">List for sale</button>
+      </form>
+
+      <div style="margin-top:14px;display:grid;gap:10px">
+        {% for l in listings %}
+        <div class="card" style="padding:14px">
+          <div style="display:flex;justify-content:space-between"><b>{{ l.crop }} · {{ l.quantity_qtl|int }} qtl</b>
+            {% if l.expected_price %}<span class="up">₹{{ l.expected_price|int }}/qtl</span>{% endif %}</div>
+          <div class="mut" style="font-size:12px;margin-top:4px">{{ l.seller_name }}{% if l.location %} · {{ l.location }}{% endif %}{% if l.contact_phone %} · 📞 {{ l.contact_phone }}{% endif %}</div>
+          {% if l.note %}<div class="mut" style="font-size:12px;margin-top:4px">{{ l.note }}</div>{% endif %}
+        </div>
+        {% else %}<p class="mut" style="font-size:14px">No produce listed yet — be the first.</p>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Input catalog -->
+    <div>
+      <h2 style="font-size:20px">🛒 Farm inputs <span class="mut" style="font-size:13px;font-weight:400">(reference prices)</span></h2>
+      {% for cat, items in catalog.items() %}
+      <div class="card" style="padding:14px 16px;margin-top:12px">
+        <b style="font-size:14px">{{ cat }}</b>
+        {% for i in items %}
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line-2)">
+          <div><div style="font-size:14px">{{ i.name }}</div><div class="mut" style="font-size:11px">{{ i.unit }} · {{ i.note }}</div></div>
+          <div style="font-weight:700;white-space:nowrap">{{ i.price }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+      <p class="mut" style="font-size:12px;margin-top:10px">Direct ordering + dealer network is Phase-2 partner work. <a href="/tool/marketplace">Roadmap →</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

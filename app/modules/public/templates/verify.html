@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Verify your number · KisanIQ{% endblock %}
+{% block body %}
+<div class="container" style="max-width:440px;padding:56px 24px 0">
+  <h1 style="font-size:30px">Enter your code</h1>
+  <p class="lead" style="margin-top:8px">We sent a {{ 6 }}-digit code to <b>{{ phone }}</b>. It's valid for 5 minutes.</p>
+
+  {% if error %}
+    <div style="background:#fdecea;border:1px solid #f5c6cb;border-radius:12px;padding:14px;margin:16px 0;color:var(--red)">{{ error }}</div>
+  {% endif %}
+
+  {% if dev_code %}
+    <div style="background:var(--green-x);border:1px dashed var(--green-l);border-radius:12px;padding:14px;margin:16px 0;font-size:14px">
+      <b>Dev mode:</b> your code is <code style="font-size:18px;letter-spacing:2px">{{ dev_code }}</code>
+      <div class="mut" style="font-size:12px;margin-top:4px">(shown only in development — real users get it on WhatsApp/SMS)</div>
+    </div>
+  {% endif %}
+
+  <form method="post" action="/verify" class="card" style="display:grid;gap:14px;padding:22px;margin-top:18px">
+    <label style="font-weight:600;font-size:14px">6-digit code
+      <input name="code" required inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+             pattern="[0-9]*" placeholder="______"
+             style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:22px;letter-spacing:8px;text-align:center;margin-top:6px;background:var(--card);color:var(--ink)">
+    </label>
+    <button type="submit" class="btn" style="justify-content:center">Verify &amp; continue →</button>
+  </form>
+
+  <p class="mut" style="text-align:center;margin-top:16px;font-size:14px">
+    Didn't get it?
+    {% if purpose == 'register' %}<a href="/register">Start again</a>{% else %}<a href="/login">Resend code</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

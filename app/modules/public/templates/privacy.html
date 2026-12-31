@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy · KisanIQ{% endblock %}
+{% block body %}
+<div class="container" style="max-width:760px;padding:40px 24px 0">
+  <div class="eyebrow">Privacy &amp; Data Protection</div>
+  <h1 style="font-size:clamp(26px,4vw,38px);margin-top:8px">Your data, your control</h1>
+  <p class="lead" style="margin-top:10px">Plain-language privacy policy, aligned with India's Digital Personal Data Protection (DPDP) Act, 2023.</p>
+
+  {% set sections = [
+    ('What we collect', 'Your phone number (your identity), and optionally your name, village, district and language. If you use Farm Management, the fields and expense/income entries you add. Nothing more.'),
+    ('Why we collect it', 'Only to send you crop-price advisories and run the features you use. That is the single, stated purpose. We do not profile you for ads.'),
+    ('Your consent', 'We store your data only after you tick the consent box at registration. Consent is recorded with a timestamp. You can withdraw it anytime.'),
+    ('We never sell your data', 'Your phone number and personal details are never sold, rented, or shared with advertisers. Aggregated, anonymised price statistics may be published as open data — never anything that identifies you.'),
+    ('Your rights (DPDP)', 'Access: ask what we hold. Correction: fix wrong details. Erasure: delete everything (one click on your dashboard, or write to us). Withdraw consent: reply STOP on WhatsApp or delete your account.'),
+    ('How long we keep it', 'Until you delete your account or withdraw consent. On deletion, your personal data is removed from our systems.'),
+    ('Security', 'Your login is protected by a signed session. We do not store passwords. Data is held on managed cloud infrastructure.'),
+    ('Children', 'KisanIQ is for adult farmers. We do not knowingly collect data from anyone under 18.')
+  ] %}
+
+  <div style="margin-top:24px;display:grid;gap:14px">
+    {% for title, body in sections %}
+    <div class="card" style="padding:18px 20px">
+      <b style="font-size:15px">{{ title }}</b>
+      <p class="mut" style="font-size:14px;margin:6px 0 0">{{ body }}</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="card" style="padding:20px;margin-top:18px;background:var(--green-x);border-color:var(--green-l)">
+    <b>Delete your data now</b>
+    <p class="mut" style="font-size:13.5px;margin:6px 0 12px">Right to erasure — removes your account and all personal data immediately.</p>
+    <form method="post" action="/account/delete" onsubmit="return confirm('Delete your account and all data? This cannot be undone.');">
+      <button class="btn" style="background:var(--red)">Delete my account &amp; data</button>
+    </form>
+  </div>
+
+  <div class="card" style="padding:18px 20px;margin-top:14px">
+    <b style="font-size:15px">Grievance Officer</b>
+    <p class="mut" style="font-size:14px;margin:6px 0 0">Questions or complaints about your data? Contact the KisanIQ Grievance Officer at <b>privacy@kisaniq.in</b> (or via <a href="/help">Help</a>). We respond within the timelines set by the DPDP Act.</p>
+  </div>
+  <p class="mut" style="font-size:12px;margin-top:16px">Policy v1 · last updated 18 Jul 2026. We'll notify registered users of material changes.</p>
+</div>
+{% endblock %}

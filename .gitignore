@@ -1,0 +1,37 @@
+# Secrets — never in git (non-negotiable, blueprint §9)
+.env
+*.env
+!.env.example
+.session_secret
+
+# Local QA artifacts
+screenshots/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Local database + raw data archive (raw copies stay on disk, not in git)
+kisaniq.db
+data/raw/
+
+# Model artifacts (trained offline, deployed separately)
+models/*.json
+models/*.pkl
+models/*.ubj
+
+# Node / frontend
+node_modules/
+dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# Agent skills / tooling (installed via `skills add`, not application code)
+.agents/
+.claude/
+skills-lock.json

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Research &amp; Data · KisanIQ{% endblock %}
+{% block body %}
+<div class="container" style="padding:34px 24px 0">
+  <div class="eyebrow">Research &amp; Data <span class="badge LIVE">LIVE · FREE</span></div>
+  <h1 style="font-size:clamp(26px,4vw,38px);margin-top:8px">The data flywheel, in the open</h1>
+  <p class="lead" style="margin-top:10px">Real analytics over KisanIQ's own data — price trends, model accuracy, and downloadable datasets for FPOs, researchers and funders.</p>
+
+  <!-- Overview -->
+  {% set o = overview %}
+  <div style="margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px">
+    <div class="card" style="padding:16px"><div style="font-size:22px;font-weight:900;color:var(--green)">{{ '{:,}'.format(o.price_rows) }}</div><div class="mut" style="font-size:12px">price records</div></div>
+    <div class="card" style="padding:16px"><div style="font-size:22px;font-weight:900;color:var(--green)">{{ '%.0f'|format(o.avg_da) if o.avg_da else '—' }}%</div><div class="mut" style="font-size:12px">directional accuracy</div></div>
+    <div class="card" style="padding:16px"><div style="font-size:22px;font-weight:900;color:var(--green)">{{ '%.2f'|format(o.avg_mape) if o.avg_mape else '—' }}%</div><div class="mut" style="font-size:12px">avg MAPE</div></div>
+    <div class="card" style="padding:16px"><div style="font-size:22px;font-weight:900">{{ o.predictions }}</div><div class="mut" style="font-size:12px">predictions ({{ o.settled }} settled)</div></div>
+    <div class="card" style="padding:16px"><div style="font-size:22px;font-weight:900">{{ o.model_runs }}</div><div class="mut" style="font-size:12px">model runs</div></div>
+  </div>
+  <p class="mut" style="font-size:12px;margin-top:10px">Data range: {{ o.date_range[0] }} → {{ o.date_range[1] }}</p>
+
+  <!-- Trends -->
+  <h2 style="font-size:22px;margin-top:30px">Price trends (last 60 days)</h2>
+  <div style="margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px">
+    {% for t in trends %}
+    <div class="card" style="padding:16px">
+      <div style="display:flex;justify-content:space-between"><b>{{ t.crop }} @ {{ t.mandi }}</b>
+        <span class="{{ 'up' if t.change>=0 else 'down' }}">{{ '%+.1f'|format(t.change) }}%</span></div>
+      <svg viewBox="0 0 240 44" width="100%" height="44" preserveAspectRatio="none" style="margin-top:8px">
+        <polyline points="{{ t.spark }}" fill="none" stroke="{{ 'var(--green)' if t.change>=0 else 'var(--red)' }}" stroke-width="2"/>
+      </svg>
+      <div class="mut" style="font-size:12px;margin-top:6px">₹{{ t.lo }}–{{ t.hi }} · {{ t.n }} days</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Accuracy table -->
+  <h2 style="font-size:22px;margin-top:30px">Model accuracy (time-split validation)</h2>
+  <div style="margin-top:12px;overflow:auto">
+    <table>
+      <thead><tr><th>Crop @ Mandi</th><th>Horizon</th><th>MAPE</th><th>Directional accuracy</th></tr></thead>
+      <tbody>
+        {% for a in accuracy %}
+        <tr><td>{{ a.crop }} @ {{ a.mandi }}</td><td>{{ a.horizon }}</td>
+          <td>{{ '%.2f'|format(a.mape) if a.mape is not none else '—' }}%</td>
+          <td>{{ '%.0f'|format(a.da) if a.da is not none else '—' }}%</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Downloads -->
+  <h2 style="font-size:22px;margin-top:30px">Download datasets</h2>
+  <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap">
+    <a href="/research/download/prices.csv" class="btn">⬇️ Price history (CSV)</a>
+    <a href="/research/download/predictions.csv" class="btn ghost">⬇️ Predictions vs actuals (CSV)</a>
+  </div>
+  <p class="mut" style="font-size:12px;margin-top:14px">Open data for the launch region. Satellite crop intelligence is on the roadmap — <a href="/tool/satellite">see plan</a>.</p>
+</div>
+{% endblock %}
